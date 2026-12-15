@@ -12,6 +12,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #bot{bottom:5vh;font-size:clamp(20px,4.5vw,38px);color:#fff;text-shadow:0 0 10px #000,0 0 4px #000}
 #snd{position:fixed;right:12px;top:12px;padding:6px 12px;border:1px solid #f5d77a;border-radius:16px;background:rgba(0,0,0,.5);color:#f5d77a;font:14px Georgia,serif;cursor:pointer}
 #snd:disabled{opacity:.6;cursor:default}
+#go{position:fixed;inset:0;z-index:9;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;color:#f5d77a;font-size:clamp(22px,5vw,40px);font-weight:bold;text-shadow:0 0 12px #c8902a;cursor:pointer}
+#go small{display:block;margin-top:12px;font-size:.5em;font-weight:normal;color:#ccc;text-shadow:none}
 </style>
 </head>
 <body>
@@ -19,6 +21,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="top" class="t">✦ MERRY CHRISTMAS ✦</div>
 <div id="bot" class="t"></div>
 <button id="snd">♪ Bật nhạc</button>
+<div id="go"><div>🎄 Chạm để mở thiệp<br><small>♪ bật loa để nghe nhạc</small></div></div>
 <audio id="a" src="assets/Last%20Christmas%20(Remix%20Short).mp3" loop preload="auto"></audio>
 <script>
 const q = new URLSearchParams(location.search);          // ?to=Tên  đổi người nhận, ?t=8 nhảy tới giây thứ 8
@@ -31,7 +34,6 @@ btn.onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
 btn.addEventListener('pointerdown', e => e.stopPropagation());
 au.onplay = au.onpause = sync;
 au.onerror = () => { btn.textContent = 'Không tải được nhạc'; btn.disabled = true; };
-au.play().catch(() => addEventListener('pointerdown', () => au.play().catch(() => {}), { once: true })); // trình duyệt chặn tự phát → phát ở lần chạm đầu
 
 // ---------- cảnh hạt ----------
 const TH = 300, CYC = 17, D = 700, F = 700, PI2 = Math.PI * 2, rnd = Math.random;
@@ -124,10 +126,19 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
-const t00 = performance.now() - (Number(q.get('t')) || 0) * 1000;
-let last = 0;
+// Hiệu ứng + nhạc bắt đầu cùng lúc khi người xem chạm vào màn mở thiệp (trình duyệt không cho nhạc tự phát nếu chưa chạm)
+let t00 = 0, started = false, last = 0;
+const go = document.getElementById('go'), seek = Number(q.get('t')) || 0;
+function start() {
+  if (started) return;
+  started = true; t00 = performance.now() - seek * 1000; go.style.display = 'none';
+  au.play().catch(() => {});
+}
+go.addEventListener('pointerdown', start);
+addEventListener('keydown', start);
+au.play().then(start, () => {}); // nếu trình duyệt cho tự phát thì khỏi cần chạm
 function frame(ms) {
-  const T = ((ms - t00) / 1000) % CYC, g = T > CYC - 1 ? CYC - T : 1, dt = Math.min(.1, (ms - last) / 1000); last = ms;
+  const T = started ? ((ms - t00) / 1000) % CYC : 0, g = T > CYC - 1 ? CYC - T : 1, dt = Math.min(.1, (ms - last) / 1000); last = ms;
   b32.fill(0xff000000); zb.fill(1e9);
   const px_ = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < HH) b32[y * W + x] = 0xff000000 | v << 16 | v << 8 | v; };
   for (const s of stars) { const v = (60 + 140 * (.5 + .5 * Math.sin(T * 2 + s[2]))) | 0; px_((s[0] * W) | 0, (s[1] * HH) | 0, v); }
