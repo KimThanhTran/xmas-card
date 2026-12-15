@@ -19,8 +19,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="top" class="t">✦ MERRY CHRISTMAS ✦</div>
 <div id="bot" class="t"></div>
 <button id="snd">♪ Bật nhạc</button>
-<!-- Bỏ file last-christmas.mp3 vào cùng thư mục với index.html -->
-<audio id="a" src="last-christmas.mp3" loop preload="auto"></audio>
+<audio id="a" src="assets/Last%20Christmas%20(Remix%20Short).mp3" loop preload="auto"></audio>
 <script>
 const q = new URLSearchParams(location.search);          // ?to=Tên  đổi người nhận, ?t=8 nhảy tới giây thứ 8
 document.getElementById('bot').textContent = q.get('to') ? 'Gửi ' + q.get('to') + ' ♡' : 'merry xmas mah bbi ♡';
@@ -31,7 +30,7 @@ const sync = () => btn.textContent = au.paused ? '♪ Bật nhạc' : '♪ Tắt
 btn.onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
 btn.addEventListener('pointerdown', e => e.stopPropagation());
 au.onplay = au.onpause = sync;
-au.onerror = () => { btn.textContent = 'Thiếu file last-christmas.mp3'; btn.disabled = true; };
+au.onerror = () => { btn.textContent = 'Không tải được nhạc'; btn.disabled = true; };
 au.play().catch(() => addEventListener('pointerdown', () => au.play().catch(() => {}), { once: true })); // trình duyệt chặn tự phát → phát ở lần chạm đầu
 
 // ---------- cảnh hạt ----------
