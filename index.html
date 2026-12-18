@@ -2,26 +2,140 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Merry Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,'Times New Roman',serif}
+:root{--dvh:1vh;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
+@supports (height:1dvh){:root{--dvh:1dvh}}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(--serif)}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-.t{position:fixed;left:0;right:0;text-align:center;font-weight:bold;opacity:0;pointer-events:none}
-#top{top:6vh;font-size:clamp(18px,4vw,34px);letter-spacing:.12em;color:#f5d77a;text-shadow:0 0 12px #c8902a}
+.t{position:fixed;left:0;right:0;z-index:15;text-align:center;font-weight:bold;opacity:0;pointer-events:none}
+#top{top:max(46px,calc(6.5*var(--dvh)))}
+#top .ttl{display:inline-block;font:700 clamp(17px,4.6vw,32px) 'Cinzel',var(--serif);letter-spacing:.14em;background:linear-gradient(180deg,#fff3c4 0%,#f0cf7a 45%,#c9962f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(200,144,42,.55))}
+#top small{display:block;margin-top:6px;font:italic 500 clamp(11px,3vw,15px) var(--serif);letter-spacing:.1em;color:#ecd9b0}
 #bot{bottom:5vh;font-size:clamp(20px,4.5vw,38px);color:#fff;text-shadow:0 0 10px #000,0 0 4px #000}
-#snd{position:fixed;right:12px;top:12px;padding:6px 12px;border:1px solid #f5d77a;border-radius:16px;background:rgba(0,0,0,.5);color:#f5d77a;font:14px Georgia,serif;cursor:pointer}
+#snd{position:fixed;right:12px;top:12px;z-index:20;padding:6px 12px;border:1px solid #f5d77a;border-radius:16px;background:rgba(0,0,0,.5);color:#f5d77a;font:600 13px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
 #snd:disabled{opacity:.6;cursor:default}
-#go{position:fixed;inset:0;z-index:9;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;color:#f5d77a;font-size:clamp(22px,5vw,40px);font-weight:bold;text-shadow:0 0 12px #c8902a;cursor:pointer}
-#go small{display:block;margin-top:12px;font-size:.5em;font-weight:normal;color:#ccc;text-shadow:none}
+
+/* ---- phong bì niêm phong sáp ---- */
+#env-wrap{position:fixed;inset:0;z-index:10;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bd{position:absolute;inset:0;background:radial-gradient(ellipse 85% 60% at 50% 42%,rgba(168,48,70,.5),transparent 70%),linear-gradient(180deg,#2a0a1a 0%,#40101d 42%,#3a170f 78%,#22100a 100%)}
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bk{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,222,150,.55),rgba(255,190,90,.14) 55%,transparent 70%);animation:tw 1s ease-in-out infinite alternate,dr 1s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:calc(var(--o)*.35)}to{opacity:var(--o)}}
+@keyframes dr{from{transform:translate(0,0)}to{transform:translate(14px,-22px)}}
+.sn{position:absolute;top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.7);animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(var(--dx),calc(108*var(--dvh)),0)}}
+#stage{position:absolute;inset:0;display:grid;grid-template-rows:var(--head) 1fr var(--foot);justify-items:center;align-items:center;
+  --head:clamp(104px,calc(16*var(--dvh)),140px);--foot:clamp(84px,calc(14*var(--dvh)),120px);
+  --w:min(86vw,460px,calc((100*var(--dvh) - var(--head) - var(--foot))*1.32))}
+#envbox{grid-row:2;position:relative;width:var(--w);aspect-ratio:3/2}
+#glow{position:absolute;inset:-55% -45%;background:radial-gradient(closest-side,rgba(255,196,110,.45),rgba(255,150,70,.16) 55%,transparent 100%);animation:breathe 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:scale(1.08)}}
+#shadow{position:absolute;left:50%;bottom:-30px;width:84%;height:26px;margin-left:-42%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%);filter:blur(4px)}
+#env{position:absolute;inset:0;perspective:900px;outline:none}
+#env:focus-visible{outline:2px solid #f5d77a;outline-offset:8px}
+#env>*{position:absolute}
+#env svg{display:block}
+.back{inset:0;width:100%;height:100%;z-index:1;border-radius:3%/4.5%;box-shadow:0 1px 2px rgba(0,0,0,.4),0 6px 12px rgba(0,0,0,.35),0 18px 32px rgba(0,0,0,.4),0 40px 60px rgba(40,0,0,.35)}
+.front{inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#fsh{left:0;top:0;width:100%;height:65%;z-index:3;pointer-events:none}
+.sprig{right:1.5%;bottom:3%;width:36%;z-index:3;pointer-events:none;transform:rotate(-3deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+#card{left:5%;top:8%;width:90%;height:88%;z-index:2}
+.face{position:absolute;inset:0;border-radius:3px;background:var(--grain),linear-gradient(160deg,#fbf3e2,#efe2c6);box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;color:#5a0f1d;text-align:center;font-weight:600;font-size:clamp(14px,4.2vw,22px)}
+.face:before{content:'';position:absolute;inset:7px;border:1px solid rgba(176,126,40,.7);border-radius:2px}
+.face b{font-size:2em;line-height:1}
+.face small{color:#b07a22}
+#flap{left:0;top:0;width:100%;height:55%;z-index:4;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform}
+#flap svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#flap .fi{transform:rotateX(180deg)}
+#seal{--s:calc(var(--w)*.22);left:50%;top:55%;width:var(--s);height:var(--s);transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+#seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#seal .h1{clip-path:polygon(0 0,53.2% 0,48.2% 14%,55.2% 28%,47.2% 42%,54.2% 56%,48.2% 70%,55.2% 84%,51.2% 100%,0 100%)}
+#seal .h2{clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,54% 84%,47% 70%,53% 56%,46% 42%,54% 28%,47% 14%)}
+.sheen{animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,55%{transform:translateX(-70px)}100%{transform:translateX(70px)}}
+#hint{grid-row:3;position:relative;overflow:hidden;padding:clamp(10px,1.8*var(--dvh),14px) clamp(22px,6vw,34px);border-radius:999px;border:1px solid rgba(245,215,122,.7);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:#fbe9b4;font:600 clamp(15px,4.2vw,19px) var(--serif);letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.4);cursor:pointer;
+  box-shadow:0 0 0 1px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),0 0 22px rgba(245,190,90,.25);animation:beat 2s ease-in-out infinite}
+#hint:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:glide 3.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.045);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),0 0 34px rgba(245,190,90,.5)}}
+@keyframes glide{0%,45%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.sp{position:absolute;z-index:6;border-radius:50%;background:#ffe9a0;box-shadow:0 0 6px 2px rgba(255,215,100,.85);opacity:0;pointer-events:none}
+@media (max-height:460px){#top{top:12px}#top small{display:none}#stage{--head:64px;--foot:72px}}
+@media (prefers-reduced-motion:reduce){#fx *,#glow,#hint,#hint:after,.sheen{animation:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top" class="t">✦ MERRY CHRISTMAS ✦</div>
+<div id="top" class="t"><span class="ttl">✦ MERRY CHRISTMAS ✦</span><small id="sub">A special holiday note for you</small></div>
 <div id="bot" class="t"></div>
-<button id="snd">♪ Bật nhạc</button>
-<div id="go"><div>🎄 Chạm để mở thiệp<br><small>♪ bật loa để nghe nhạc</small></div></div>
+<button id="snd">♪ Bật nhạc nền</button>
+
+<!-- định nghĩa dùng chung cho các SVG bên dưới -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#e3b85a"/><stop offset=".55" stop-color="#b8851f"/><stop offset=".8" stop-color="#f0cf7a"/><stop offset="1" stop-color="#9a6a14"/></linearGradient>
+  <linearGradient id="gBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c060f"/><stop offset="1" stop-color="#4a0d1a"/></linearGradient>
+  <linearGradient id="gFlap" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="150" y2="110"><stop offset="0" stop-color="#c2314e"/><stop offset="1" stop-color="#8a1a32"/></linearGradient>
+  <linearGradient id="gFlapIn" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="150" y2="110"><stop offset="0" stop-color="#2a050d"/><stop offset="1" stop-color="#4b0e1b"/></linearGradient>
+  <linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="150" y2="100"><stop offset="0" stop-color="#6e1226"/><stop offset="1" stop-color="#a02642"/></linearGradient>
+  <linearGradient id="gR" gradientUnits="userSpaceOnUse" x1="300" y1="100" x2="150" y2="100"><stop offset="0" stop-color="#4f0e19"/><stop offset="1" stop-color="#7d1b32"/></linearGradient>
+  <linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="150" y1="110" x2="150" y2="200"><stop offset="0" stop-color="#a5233c"/><stop offset="1" stop-color="#4d0a17"/></linearGradient>
+  <radialGradient id="gWax" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff0b8"/><stop offset=".25" stop-color="#e8c25f"/><stop offset=".55" stop-color="#c08a2c"/><stop offset=".85" stop-color="#8a5a14"/><stop offset="1" stop-color="#6b430c"/></radialGradient>
+  <radialGradient id="gDisc" cx=".6" cy=".65" r=".8"><stop offset="0" stop-color="#d9ab48"/><stop offset="1" stop-color="#a87220"/></radialGradient>
+  <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 0"/></filter>
+  <clipPath id="envclip"><rect width="300" height="200" rx="9"/></clipPath>
+  <clipPath id="flapclip"><rect width="300" height="110" rx="9"/></clipPath>
+  <clipPath id="triclip"><path d="M0,0 L300,0 L150,110 Z"/></clipPath>
+  <clipPath id="discclip"><circle r="46"/></clipPath>
+  <path id="arm" d="M0,0 L0,-19 M0,-8 L-5.5,-13 M0,-8 L5.5,-13 M0,-13.5 L-3.6,-17.4 M0,-13.5 L3.6,-17.4"/>
+  <g id="flake"><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></g>
+</defs></svg>
+
+<div id="env-wrap">
+  <div id="bd"></div>
+  <div id="fx"></div>
+  <div id="stage">
+    <div id="envbox">
+      <div id="glow"></div>
+      <div id="shadow"></div>
+      <div id="env" role="button" tabindex="0" aria-label="Chạm để mở thiệp">
+        <svg class="back" viewBox="0 0 300 200"><g clip-path="url(#envclip)"><rect width="300" height="200" fill="url(#gBack)"/><rect width="300" height="200" filter="url(#grain)"/></g></svg>
+        <div id="card"><div class="face"><b>🎄</b><span id="to"></span><small>✦</small></div></div>
+        <svg class="front" viewBox="0 0 300 200"><g clip-path="url(#envclip)">
+          <path d="M0,0 L150,110 L0,200 Z" fill="url(#gL)"/>
+          <path d="M300,0 L150,110 L300,200 Z" fill="url(#gR)"/>
+          <path d="M0,200 L150,110 L300,200 Z" fill="url(#gB)"/>
+          <rect width="300" height="200" filter="url(#grain)"/>
+          <path d="M0,0 L150,110 L300,0 M0,200 L150,110 L300,200" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.6" transform="translate(0,1.2)"/>
+          <path d="M0,0 L150,110 L300,0 M0,200 L150,110 L300,200" fill="none" stroke="rgba(255,210,170,.34)" stroke-width=".7"/>
+          <rect width="300" height="200" rx="9" fill="none" stroke="rgba(255,220,190,.22)" stroke-width="1"/>
+        </g></svg>
+        <svg id="fsh" viewBox="0 0 300 130"><path d="M0,0 L300,0 L150,110 Z" fill="rgba(10,0,4,.55)" transform="translate(0,4)" style="filter:blur(3.5px)"/></svg>
+        <svg class="sprig" id="sprig" viewBox="0 0 100 70"></svg>
+        <div id="flap">
+          <svg class="ff" viewBox="0 0 300 110"><g clip-path="url(#flapclip)">
+            <g clip-path="url(#triclip)"><rect width="300" height="110" fill="url(#gFlap)"/><path d="M0,0 L150,0 L150,110 Z" fill="#fff" opacity=".05"/><rect width="300" height="110" filter="url(#grain)"/></g>
+            <path d="M1,.8 L150,109 L299,.8" fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M9,0 L150,103.4 L291,0" fill="none" stroke="url(#gGold)" stroke-width=".7" opacity=".85"/>
+          </g></svg>
+          <svg class="fi" viewBox="0 0 300 110"><g clip-path="url(#flapclip)">
+            <g clip-path="url(#triclip)"><rect width="300" height="110" fill="url(#gFlapIn)"/><rect width="300" height="110" filter="url(#grain)"/></g>
+            <path d="M1,.8 L150,109 L299,.8" fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linejoin="round"/>
+          </g></svg>
+        </div>
+        <div id="seal"><svg class="h1" viewBox="-53 -53 106 106"></svg><svg class="h2" viewBox="-53 -53 106 106"></svg></div>
+      </div>
+    </div>
+    <button id="hint" type="button">🎄 Chạm để mở thiệp</button>
+  </div>
+</div>
 <audio id="a" src="assets/Last%20Christmas%20(Remix%20Short).mp3" loop preload="auto"></audio>
 <script>
 const q = new URLSearchParams(location.search);          // ?to=Tên  đổi người nhận, ?t=8 nhảy tới giây thứ 8
@@ -29,7 +143,7 @@ document.getElementById('bot').textContent = q.get('to') ? 'Gửi ' + q.get('to'
 
 // ---------- nhạc ----------
 const au = document.getElementById('a'), btn = document.getElementById('snd');
-const sync = () => btn.textContent = au.paused ? '♪ Bật nhạc' : '♪ Tắt nhạc';
+const sync = () => btn.textContent = au.paused ? '♪ Bật nhạc nền' : '♪ Tắt nhạc nền';
 btn.onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
 btn.addEventListener('pointerdown', e => e.stopPropagation());
 au.onplay = au.onpause = sync;
@@ -126,17 +240,10 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
-// Hiệu ứng + nhạc bắt đầu cùng lúc khi người xem chạm vào màn mở thiệp (trình duyệt không cho nhạc tự phát nếu chưa chạm)
+// Cảnh chỉ bắt đầu chạy khi phong bì mở tới nhịp 4 (xem openCard bên dưới)
 let t00 = 0, started = false, last = 0;
-const go = document.getElementById('go'), seek = Number(q.get('t')) || 0;
-function start() {
-  if (started) return;
-  started = true; t00 = performance.now() - seek * 1000; go.style.display = 'none';
-  au.play().catch(() => {});
-}
-go.addEventListener('pointerdown', start);
-addEventListener('keydown', start);
-au.play().then(start, () => {}); // nếu trình duyệt cho tự phát thì khỏi cần chạm
+const seek = Number(q.get('t')) || 0;
+function startScene() { started = true; t00 = performance.now() - seek * 1000; }
 function frame(ms) {
   const T = started ? ((ms - t00) / 1000) % CYC : 0, g = T > CYC - 1 ? CYC - T : 1, dt = Math.min(.1, (ms - last) / 1000); last = ms;
   b32.fill(0xff000000); zb.fill(1e9);
@@ -164,11 +271,133 @@ function frame(ms) {
     px_(x, y, v); px_(x + 1, y, v); px_(x, y + 1, v); px_(x + 1, y + 1, v);
   }
   ctx.putImageData(img, 0, 0);
-  topEl.style.opacity = clamp01((T - 7.8) / .8) * g;
+  topEl.style.opacity = g; // tiêu đề duy nhất: hiện từ màn phong bì tới hết cảnh
   botEl.style.opacity = clamp01((T - 8.6) / .8) * g;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// ---------- phong bì niêm phong sáp ----------
+const $ = id => document.getElementById(id);
+const wrap = $('env-wrap'), env = $('env'), flap = $('flap'), seal = $('seal'), card = $('card'), hint = $('hint'),
+  bd = $('bd'), fx = $('fx'), glow = $('glow'), shadow = $('shadow'), fsh = $('fsh');
+$('to').textContent = botEl.textContent;
+
+// hậu cảnh: đốm sáng bokeh vàng + tuyết rơi (CSS thuần, không có vòng lặp JS)
+for (let i = 0; i < 16; i++) {
+  const b = document.createElement('i'), s = 28 + rnd() * 80;
+  b.className = 'bk';
+  b.style.cssText = `left:${rnd() * 100}%;top:${rnd() * 100}%;width:${s}px;height:${s}px;--o:${.25 + rnd() * .5};animation-duration:${5 + rnd() * 6}s,${14 + rnd() * 12}s;animation-delay:${-rnd() * 8}s,${-rnd() * 14}s`;
+  fx.appendChild(b);
+}
+for (let i = 0; i < 40; i++) {
+  const f = document.createElement('i'), s = 2 + rnd() * 3.5;
+  f.className = 'sn';
+  f.style.cssText = `left:${rnd() * 100}%;width:${s}px;height:${s}px;opacity:${.35 + rnd() * .55};--dx:${(rnd() - .5) * 80}px;animation-duration:${9 + rnd() * 10}s;animation-delay:${-rnd() * 18}s`;
+  fx.appendChild(f);
+}
+
+// con dấu sáp: viền sáp chảy không đều (có vài giọt ở dưới), dập nổi bông tuyết
+const blob = (() => {
+  let d = '';
+  for (let i = 0; i < 140; i++) {
+    const a = i / 140 * PI2, g = (c, w) => Math.exp(-Math.pow(Math.atan2(Math.sin(a - c), Math.cos(a - c)) / w, 2));
+    const r = 38 + 2.4 * Math.sin(5 * a + .6) + 1.7 * Math.sin(9 * a + 2) + 1.1 * Math.sin(14 * a + 1) + 5.5 * g(1.95, .2) + 4.2 * g(1.05, .17) + 3 * g(3.7, .15) + 2.5 * g(5.6, .2);
+    d += (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+})();
+const flake = (tr, st, so, sw) => `<g fill="none" stroke-linecap="round" transform="${tr}" stroke="${st}" stroke-opacity="${so}" stroke-width="${sw}"><use href="#flake"/></g>`;
+const sealArt = `<path d="${blob}" fill="url(#gWax)" stroke="rgba(70,38,4,.55)" stroke-width="1"/>
+<path d="${blob}" fill="none" stroke="rgba(255,236,170,.5)" stroke-width="1.1" transform="scale(.96)"/>
+<circle r="28.5" fill="url(#gDisc)"/>
+<circle r="28.5" fill="none" stroke="#6e4410" stroke-opacity=".65" stroke-width="1.6" transform="translate(.8,.8)"/>
+<circle r="28.5" fill="none" stroke="#fff2c2" stroke-opacity=".75" stroke-width="1.2" transform="translate(-.7,-.7)"/>
+<circle r="28.5" fill="none" stroke="#a87220" stroke-width=".8"/>
+<circle r="24.5" fill="none" stroke="#8a5a14" stroke-opacity=".5" stroke-width=".6" stroke-dasharray="1.2 2.2"/>
+${flake('translate(.8,.8)', '#6b410c', .7, 2.2)}${flake('translate(-.6,-.6)', '#fff3c4', .85, 1.6)}${flake('', '#c28f2e', 1, 1.8)}
+<circle r="2.2" fill="#b98324"/>
+<ellipse cx="-14" cy="-20" rx="14" ry="7" fill="#fff" opacity=".16" transform="rotate(-35 -14 -20)"/>
+<g clip-path="url(#discclip)"><g class="sheen"><rect x="-8" y="-50" width="16" height="100" fill="url(#gSheen)" transform="skewX(-20)"/></g></g>`;
+for (const h of seal.children) h.innerHTML = sealArt;
+
+// nhành thông + quả đỏ + ruy băng vàng ở góc dưới phong bì
+$('sprig').innerHTML = (() => {
+  const P0 = [4, 60], C = [44, 64], P2 = [96, 16], cols = ['#1f5a34', '#2f7a46', '#3d9156', '#17482b'];
+  const B = t => [0, 1].map(k => (1 - t) ** 2 * P0[k] + 2 * (1 - t) * t * C[k] + t * t * P2[k]);
+  let s = `<path d="M${P0} Q${C} ${P2}" fill="none" stroke="#4a2e12" stroke-width="1.6" stroke-linecap="round"/>`;
+  for (let i = 0, t = .06; t <= .99; i++, t += .035) {
+    const [x, y] = B(t), [x2, y2] = B(t + .01), a = Math.atan2(y2 - y, x2 - x), L = 15 * (1 - .45 * t);
+    for (const sd of [-1, 1]) {
+      const aa = a + sd * (.95 + .12 * Math.sin(i * 1.9)), l = L * (.85 + .15 * Math.sin(i * 1.7 + sd));
+      s += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + Math.cos(aa) * l).toFixed(1)}" y2="${(y + Math.sin(aa) * l).toFixed(1)}" stroke="${cols[(i + (sd > 0 ? 2 : 0)) % 4]}" stroke-width="1.5" stroke-linecap="round"/>`;
+    }
+  }
+  const [bx, by] = B(.52);
+  for (const [dx, dy] of [[-3, -5], [3, -3], [0, 2]])
+    s += `<circle cx="${(bx + dx).toFixed(1)}" cy="${(by + dy).toFixed(1)}" r="3.3" fill="#d9253f"/><circle cx="${(bx + dx - 1).toFixed(1)}" cy="${(by + dy - 1.1).toFixed(1)}" r="1" fill="#fff" opacity=".7"/>`;
+  return s + `<path d="M10,57 C7,64 4,68 1,69.5 M11,57 C14,64 17,67 21,68.5" fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linecap="round"/>
+<ellipse cx="3.5" cy="51" rx="9" ry="4.6" transform="rotate(-38 3.5 51)" fill="url(#gGold)" stroke="#9a6a14" stroke-width=".5"/><ellipse cx="17.5" cy="48.5" rx="9" ry="4.6" transform="rotate(32 17.5 48.5)" fill="url(#gGold)" stroke="#9a6a14" stroke-width=".5"/>
+<circle cx="10.5" cy="54.5" r="3.2" fill="#c89a32" stroke="#8a5a14" stroke-width=".6"/>`;
+})();
+
+const EASE = 'cubic-bezier(.22,.8,.3,1)', EASE_IO = 'cubic-bezier(.45,.05,.55,.95)', EASE_BIG = 'cubic-bezier(.65,0,.25,1)'; // EASE_IO đối xứng: 90° đúng giữa thời gian lật nắp
+const ani = (el, kf, o) => el.animate(kf, { fill: 'forwards', easing: EASE, ...o });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bobOpt = { duration: 2600, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' };
+const bob = calm ? null : env.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }], bobOpt);
+if (!calm) shadow.animate([{ opacity: .9, transform: 'scaleX(1)' }, { opacity: .6, transform: 'scaleX(.9)' }], bobOpt);
+
+function sparkle(n) { // bụi vàng toả quanh miệng phong bì
+  const e = env.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'), z = 3 + rnd() * 4;
+    s.className = 'sp';
+    s.style.cssText = `left:${e.left + e.width * (.1 + rnd() * .8)}px;top:${e.top + e.height * (.02 + rnd() * .12)}px;width:${z}px;height:${z}px`;
+    wrap.appendChild(s);
+    s.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { opacity: 1, offset: .25 },
+      { transform: `translate(${(rnd() - .5) * 110}px,${-50 - rnd() * 150}px) scale(1)`, opacity: 0 }],
+      { duration: 900 + rnd() * 700, delay: rnd() * 600, easing: 'ease-out', fill: 'both' }).onfinish = () => s.remove();
+  }
+}
+
+function expand() { // nhịp 4: tờ thiệp phóng to vừa khung nhìn, phong bì trượt xuống và mờ dần
+  const r = card.getBoundingClientRect(), face = card.firstElementChild, dur = 600;
+  card.getAnimations().forEach(a => a.cancel());
+  Object.assign(card.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: 3 });
+  wrap.appendChild(card); // ra khỏi #env (đang có transform) để toạ độ tính theo khung nhìn
+  const big = ani(card, [{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }, { left: '0px', top: '0px', width: '100%', height: '100%' }], { duration: dur, easing: EASE_BIG });
+  ani(face, [{ opacity: 1 }, { opacity: 0 }], { duration: dur * .8, easing: 'linear' });
+  ani(env, [{ transform: getComputedStyle(env).transform, opacity: 1 }, { transform: `translateY(${Math.round(innerHeight * .12)}px)`, opacity: 0 }], { duration: dur });
+  for (const el of [shadow, glow, bd, fx]) ani(el, [{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: 'linear' });
+  ani($('sub'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'linear' });
+  startScene();
+  big.finished.then(() => wrap.remove(), () => {});
+}
+
+let opened = false;
+function openCard() {
+  if (opened) return; opened = true;
+  if (au.paused) au.play().catch(() => {}); // chạm là một thao tác người dùng nên trình duyệt cho phát nhạc
+  if (bob) bob.pause();
+  ani(hint, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'linear' });
+  const [h1, h2] = seal.children, c = 'translate(-50%,-50%)';
+  // nhịp 1 (0–0.3s): sáp phồng nhẹ, nứt đôi rồi mờ
+  ani(seal, [{ transform: c + ' scale(1)', opacity: 1 }, { transform: c + ' scale(1.14)', opacity: 1, offset: .45 }, { transform: c + ' scale(1.14)', opacity: 0 }], { duration: 300 });
+  ani(h1, [{ transform: 'none' }, { transform: 'translate(-7px,2px) rotate(-9deg)' }], { duration: 300 });
+  ani(h2, [{ transform: 'none' }, { transform: 'translate(7px,2px) rotate(9deg)' }], { duration: 300 });
+  // nhịp 2 (0.3–0.9s): nắp lật 180° quanh trục X, qua 90° thì đưa ra sau tờ thiệp
+  ani(flap, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(180deg)' }], { delay: 300, duration: 600, easing: EASE_IO });
+  ani(fsh, [{ opacity: 1 }, { opacity: 0 }], { delay: 300, duration: 250, easing: 'linear' }); // bóng nắp đổ lên cánh bên mờ đi khi nắp mở
+  setTimeout(() => flap.style.zIndex = 1, 600);
+  // nhịp 3 (0.8–1.5s): thiệp trượt thẳng lên khỏi miệng phong bì, kèm bụi vàng
+  ani(card, [{ transform: 'translateY(0)' }, { transform: 'translateY(-74%)' }], { delay: 800, duration: 700 });
+  setTimeout(() => sparkle(36), 800);
+  // nhịp 4 (1.4–2.0s)
+  setTimeout(expand, 1400);
+}
+wrap.addEventListener('click', openCard);
+env.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
 </script>
 </body>
 </html>
