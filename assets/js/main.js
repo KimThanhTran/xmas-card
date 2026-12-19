@@ -3,7 +3,7 @@ document.getElementById('bot').textContent = q.get('to') ? 'Gửi ' + q.get('to'
 
 // ---------- nhạc ----------
 const au = document.getElementById('a'), btn = document.getElementById('snd');
-const sync = () => btn.textContent = au.paused ? '♪ Bật nhạc nền' : '♪ Tắt nhạc nền';
+const sync = () => btn.textContent = au.paused ? '♪' : '♪';
 btn.onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
 btn.addEventListener('pointerdown', e => e.stopPropagation());
 au.onplay = au.onpause = sync;
