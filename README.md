@@ -1,26 +1,20 @@
 # 🎄 Thiệp Giáng Sinh
 
-Thiệp Giáng Sinh trên web, một trang tĩnh: một chiếc phong bì đỏ niêm phong sáp, chạm vào để mở, rồi thiệp trôi ra giữa màn hình và hiện một cây thông Noel bằng hạt sáng mọc dần lên, kèm nhạc nền.
+Thiệp Giáng Sinh trên web, một trang tĩnh: phong bì xanh niêm phong sáp trên nền đen, chạm vào để mở, lá thư gấp ba được rút ra và mở hai nếp, rồi mờ vào cảnh cây thông Noel bằng hạt sáng, kèm nhạc nền.
 
 **▶ Xem thiệp: https://kimthanhtran.github.io/xmas-card/**
 
 ## Có gì trong thiệp
 
-- **Phong bì** vẽ bằng SVG: viền chỉ vàng, con dấu sáp hình bông tuyết, nhành thông, nơ ruy băng, nền bokeh vàng và tuyết rơi.
-- **Chuỗi mở thư** (khoảng 2,4 giây): sáp nứt, nắp lật ra sau, thiệp rút thẳng lên, phong bì trượt xuống, thiệp phóng to ra giữa rồi mờ vào cảnh cây thông.
-- **Cảnh cây thông** vẽ bằng canvas 2D: các hạt sáng mọc từ một hạt giống trên nền tuyết, rồi hiện trái tim, dây đèn, quả châu, ngôi sao vàng và các hộp quà. Cảnh lặp lại sau mỗi 17 giây.
-- **Nhạc nền** bắt đầu khi người xem chạm mở thiệp (trình duyệt chỉ cho phát nhạc sau một thao tác của người dùng). Có nút bật/tắt ở góc trên bên phải.
-- Dùng được trên điện thoại và máy tính. Tôn trọng `prefers-reduced-motion`.
+- **Phong bì** vẽ bằng SVG: con dấu sáp bông tuyết, lông vũ, bụi vàng lấp lánh phía sau.
+- **Chuỗi mở thư** (khoảng 5 giây): nắp lật ra sau, thư rút lên, phong bì rơi xuống, thư mở hai nếp, rồi mờ vào cảnh cây thông.
+- **Cảnh cây thông** vẽ bằng canvas 2D: cây mọc lên, rồi hiện trái tim, dây đèn, quả châu, ngôi sao và hộp quà. Lặp lại sau mỗi 17 giây.
+- **Nhạc nền** bắt đầu khi người xem chạm mở thiệp. Có nút bật/tắt ở góc trên bên phải.
 
-## Đổi lời nhắn
+## Tùy chỉnh
 
-Thêm `?to=Tên` vào cuối link để đổi dòng chữ ở cuối cảnh:
-
-```
-https://kimthanhtran.github.io/xmas-card/?to=Lan
-```
-
-Không có `?to=` thì hiện lời nhắn mặc định trong `assets/js/main.js`. Thêm `?t=10` để nhảy tới giây thứ 10 của cảnh (dùng khi kiểm tra).
+- **Lời nhắn:** thêm `?to=Tên` vào cuối link (`?to=Lan`), hoặc sửa `MESSAGE` trong `assets/js/main.js`.
+- **Kiểm tra cảnh:** thêm `?t=10` để nhảy tới giây thứ 10 của cảnh cây thông.
 
 ## Cấu trúc thư mục
 
@@ -28,15 +22,16 @@ Không có `?to=` thì hiện lời nhắn mặc định trong `assets/js/main.j
 index.html                  khung HTML
 assets/
 ├── css/style.css           toàn bộ giao diện
-├── js/main.js              cảnh cây thông (canvas) và hiệu ứng phong bì
+├── js/main.js              phong bì và chuỗi mở thư
+├── js/scene.js             cảnh cây thông (canvas)
 └── audio/last-christmas.mp3  nhạc nền
 ```
 
-Không dùng thư viện hay bước build nào. Chỉ có Google Fonts (Cinzel, Playfair Display) tải từ mạng; không có mạng thì chữ chuyển sang Georgia.
+Không dùng thư viện hay bước build nào. Chỉ có Google Fonts (Be Vietnam Pro, Cinzel, Playfair Display) tải từ mạng; không có mạng thì chữ chuyển sang font hệ thống.
 
 ## Chạy trên máy
 
-Cần chạy qua một máy chủ cục bộ (mở thẳng file `index.html` thì một số trình duyệt chặn nhạc và `?t=`):
+Cần chạy qua một máy chủ cục bộ (mở thẳng file `index.html` thì một số trình duyệt chặn nhạc):
 
 ```powershell
 python -m http.server 8765 --bind 127.0.0.1
